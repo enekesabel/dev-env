@@ -8,7 +8,6 @@ set -uo pipefail
 
 raw=https://raw.githubusercontent.com/enekesabel/dev-env/main
 old_devflow="$HOME/.agents/dev-flow"
-devflow_skill="$HOME/.agents/skills/devflow"
 agents_md="$HOME/.agents/AGENTS.md"
 claude_config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 codex_config="${CODEX_HOME:-$HOME/.codex}"
@@ -123,16 +122,11 @@ add_cloud_refresh() {
       + [{hooks: [{type: "command", command: $cmd}]}]'
 }
 
-# The devflow skill as Claude's output style. An output style carries no location, so it says where the
-# skill's linked files are. It is a copy, so it refreshes on every run like the skills do.
-claude_output_style() {
-  local dir="$claude_config/output-styles"
-  [ -f "$devflow_skill/SKILL.md" ] || return 1
-  mkdir -p "$dir" && {
-    printf -- '---\nname: devflow\ndescription: The DevFlow Coordinator. Holds your intent and carries it into delegated work.\n---\n\n'
-    printf 'Relative links below resolve from %s.\n\n' "$devflow_skill"
-    awk 'NR == 1 && /^---/ { fm = 1; next } fm && /^---/ { fm = 0; next } !fm' "$devflow_skill/SKILL.md"
-  } > "$dir/devflow.md.tmp" && mv "$dir/devflow.md.tmp" "$dir/devflow.md"
+# DevFlow used to be Claude's default output style. Remove what earlier runs installed, and leave any
+# other style the user picked.
+remove_devflow_output_style() {
+  rm -f "$claude_config/output-styles/devflow.md"
+  edit_settings 'if .outputStyle == "devflow" then del(.outputStyle) else . end'
 }
 
 # Claude loads local plugins from their folder, so new content shows up in the next session.
@@ -159,8 +153,8 @@ setup_claude() {
   grep -qxF "$import" "$claude_md" 2>/dev/null || printf '\n%s\n' "$import" >> "$claude_md" ||
     warn "instructions import failed"
 
-  # The Coordinator as the default output style. DevFlow used to be a plugin, so remove that if present.
-  edit_settings '. * {outputStyle: "devflow"}' || warn "DevFlow output style failed"
+  remove_devflow_output_style || warn "DevFlow output style removal failed"
+  # DevFlow used to be a plugin, so remove that if present.
   if claude plugin list --json | jq -e 'any(.[]; .id == "dev-flow@dev-flow")' >/dev/null; then
     claude plugin uninstall dev-flow@dev-flow || warn "old DevFlow plugin uninstall failed"
   fi
@@ -228,7 +222,6 @@ main() {
   # Plugins are for the next session, so a refresh syncs them too.
   if command -v claude >/dev/null; then
     claude_plugins || warn "Claude scoped plugins failed"
-    claude_output_style || warn "DevFlow output style file failed"
   fi
   if command -v codex >/dev/null; then codex_plugins || warn "Codex scoped plugins failed"; fi
   if command -v cursor >/dev/null || command -v cursor-agent >/dev/null; then cursor_plugins; fi
