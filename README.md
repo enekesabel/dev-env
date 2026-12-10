@@ -11,16 +11,14 @@ Run it again to update everything. It installs from `main`, so push changes firs
 ## What it installs
 
 - **DevFlow**: the [`devflow`](skills/devflow/SKILL.md) skill, which turns the agent into the DevFlow
-  Coordinator. Invoke it by hand in any harness. In Claude it is also the default output style (see
-  below).
+  Coordinator. Invoke it by hand in any harness.
 - **Instructions**: [`AGENTS.md`](AGENTS.md), to `~/.agents/AGENTS.md`, the one shared copy.
 - **Skills**: [`skills.txt`](skills.txt) is the canonical list. Unmarked lines install into
   `~/.agents/skills`, with Claude linked to that folder. Prefixed lines become namespaced plugins,
   such as `mattpocock:tdd`, in each installed harness (see below).
 - **Harness extras**: anything only one harness understands, in its own section of
   [`setup.sh`](setup.sh). That section runs only if the harness is installed. Claude's imports the
-  instructions into its `CLAUDE.md`, writes the `devflow` skill as an output style and makes it the
-  default. Codex's links its `AGENTS.md` to the instructions. Both use their config folder
+  instructions into its `CLAUDE.md`. Codex's links its `AGENTS.md` to the instructions. Both use their config folder
   (`~/.claude`, `~/.codex`, or `CLAUDE_CONFIG_DIR`/`CODEX_HOME` when set). Claude, Codex and Cursor
   each install the scoped plugins in their own section.
 
@@ -91,8 +89,7 @@ ln -s ~/path/to/skills/<name> ~/.agents/skills/<name>
 
 For an unscoped skill, running the setup again removes the link and restores the published version.
 Your working copy stays as it is. This restores every override at once. `~/.agents/AGENTS.md` works the
-same. Claude's DevFlow output style is a copy of the installed `devflow` skill, made on each setup run,
-so to try a change to DevFlow, invoke `/devflow` with the skill linked.
+same.
 
 ## Cloud
 
