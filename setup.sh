@@ -122,11 +122,11 @@ add_cloud_refresh() {
       + [{hooks: [{type: "command", command: $cmd}]}]'
 }
 
-# DevFlow used to be Claude's default output style. Remove what earlier runs installed, and leave any
-# other style the user picked.
+# DevFlow used to be Claude's default output style, named "dev-flow:devflow" while it was a plugin.
+# Remove what earlier runs installed, and leave any other style the user picked.
 remove_devflow_output_style() {
   rm -f "$claude_config/output-styles/devflow.md"
-  edit_settings 'if .outputStyle == "devflow" then del(.outputStyle) else . end'
+  edit_settings 'if .outputStyle == "devflow" or .outputStyle == "dev-flow:devflow" then del(.outputStyle) else . end'
 }
 
 # Claude loads local plugins from their folder, so new content shows up in the next session.
