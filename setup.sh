@@ -67,13 +67,15 @@ read_skill_list() {
 
 # Build one prefix's plugin in staging, so a failed build keeps the previous one.
 build_plugin() {
-  local prefix=$1 source=$2 stage="$plugin_root/staging/$1"
+  local prefix=$1 source=$2 stage="$plugin_root/staging/$1" hash
   shift 2
   rm -rf "$stage" && mkdir -p "$stage" "$plugin_root/plugins" || return 1
   (cd "$stage" && npx -y skills add "$source" --skill "$@" -a claude-code codex -y </dev/null) || return 1
   # Real files: Codex drops symlinks when it copies a plugin into its cache.
-  mkdir -p "$stage/plugin/.claude-plugin" && cp -RL "$stage/.agents/skills" "$stage/plugin/skills" &&
-    printf '{"name": "%s", "version": "1.0.0"}\n' "$prefix" > "$stage/plugin/.claude-plugin/plugin.json" &&
+  mkdir -p "$stage/plugin/.claude-plugin" && cp -RL "$stage/.agents/skills" "$stage/plugin/skills" || return 1
+  # The version is a hash of the skills, because Claude refreshes its cached copy only when the version changes.
+  hash=$(cd "$stage/plugin/skills" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum | shasum | cut -c1-12) &&
+    printf '{"name": "%s", "version": "1.0.0-%s"}\n' "$prefix" "$hash" > "$stage/plugin/.claude-plugin/plugin.json" &&
     rm -rf "$plugin_root/plugins/$prefix" && mv "$stage/plugin" "$plugin_root/plugins/$prefix"
 }
 
@@ -129,7 +131,7 @@ remove_devflow_output_style() {
   edit_settings 'if .outputStyle == "devflow" or .outputStyle == "dev-flow:devflow" then del(.outputStyle) else . end'
 }
 
-# Claude loads local plugins from their folder, so new content shows up in the next session.
+# Claude runs a cached copy of each plugin, so an installed one is updated to pick up new skills.
 claude_plugins() {
   local installed id prefix
   installed=$(claude plugin list --json | jq -r '.[].id') || return 1
@@ -139,8 +141,11 @@ claude_plugins() {
   [ -n "$(scoped_plugins)" ] || return 0
   claude plugin marketplace add "$plugin_root" || return 1
   for prefix in $(scoped_plugins); do
-    grep -qxF "$prefix@$marketplace" <<<"$installed" || claude plugin install "$prefix@$marketplace" ||
-      warn "Claude install $prefix failed"
+    if grep -qxF "$prefix@$marketplace" <<<"$installed"; then
+      claude plugin update "$prefix@$marketplace" || warn "Claude update $prefix failed"
+    else
+      claude plugin install "$prefix@$marketplace" || warn "Claude install $prefix failed"
+    fi
   done
 }
 

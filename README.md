@@ -61,8 +61,8 @@ in `~/.agents/skill-plugins`, outside the shared skills folder, as the local `de
 marketplace. A build that fails keeps the previous one. Upstream text stays unchanged, except for
 Cursor's skill names.
 
-- **Claude Code** registers the local marketplace and installs missing plugins. Local plugins load
-  from their source folders, so rebuilt content appears in the next session without a plugin update.
+- **Claude Code** registers the local marketplace, installs missing plugins and updates installed
+  ones, which refreshes its cached copy for the next session.
 - **Codex** registers the same marketplace and re-adds each plugin on every setup run to refresh
   its cached copy. Starting Codex alone does not refresh it.
 - **Cursor** gets real files in `~/.cursor/plugins/local/<prefix>/`. Each skill folder and its
