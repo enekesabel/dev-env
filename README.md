@@ -51,7 +51,8 @@ mattpocock=mattpocock/skills tdd pr code-review
 Each prefix gets one line, and becomes one plugin. Prefixes use lowercase letters, digits and
 hyphens. Setup stops if a prefix appears twice, or if a source's skill is listed both scoped and
 unscoped. Different sources may share names: this repo's `pr` and `code-review` wrap `mattpocock:pr` and
-`mattpocock:code-review`.
+`mattpocock:code-review`. `domain-modeling` is a copy of Matt Pocock's rather than a wrapper, because a
+wrapper still loads the upstream ADR tests; its ADR rules defer to the `adr` skill.
 
 ## Scoped plugins and updates
 
