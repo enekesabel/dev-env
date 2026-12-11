@@ -20,3 +20,9 @@ hard-coding it.
   setup had to discover the hard way.
 
 `skills/thread-locator` is the reference example.
+
+## Changing a third-party skill
+
+- Wrap it first: a skill of the same name that loads the upstream one and adds our rules, like `pr`, because a wrapper stays a few lines and keeps upstream's fixes.
+- Copy it only when a replay shows the wrapper fails, and say up front that the whole upstream text moves into this repo. Drop the upstream skill from `skills.txt` in the same change, because otherwise both versions load.
+- Prove a skill change by replaying the failure it fixes, before and after, and call anything you didn't replay untested, because which skill an agent loads is hard to predict.
