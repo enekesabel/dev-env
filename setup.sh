@@ -163,6 +163,8 @@ setup_claude() {
   fi
 
   add_cloud_refresh || warn "cloud refresh failed"
+  # Off because Ábel wants no agent memories on any account; instructions live in AGENTS.md instead.
+  edit_settings '.autoMemoryEnabled = false' || warn "turning off auto memory failed"
 }
 
 # Codex only refreshes its cached copy when a plugin is added again, so add every one on each run.
