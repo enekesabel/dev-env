@@ -3,11 +3,19 @@ name: adr
 description: Use when deciding whether to record an architecture decision, drafting an ADR, or replacing or retiring a decision.
 ---
 
-Work on ADRs with the `mattpocock:domain-modeling` skill, and add these rules.
+Work on ADRs with the `domain-modeling` skill, and add these rules.
 
 ## When to write one
 
-Write an ADR only for a decision that passes the three tests of `mattpocock:domain-modeling`, with its second test, "surprising without context", replaced by this one: its reason cannot be read from the code. The first and third stand as that skill states them. A decision that fails a test goes where it belongs instead: a local reason in a comment beside the code, a migration plan in the issue.
+Apply these tests before you offer, plan or write an ADR. Write one only for a decision that passes all three:
+
+1. **Hard to reverse**: changing your mind later costs real work.
+2. **Its reason cannot be read from the code**: no comment beside the code, lint rule, test or type can carry it.
+3. **A real trade-off**: there were genuine alternatives, and you picked one for specific reasons.
+
+A decision that fails a test goes where it belongs instead: a local reason in a comment beside the code or the rule that enforces it, a migration plan in the issue. It does not ride along in another ADR: test each decision on its own.
+
+Before you offer one, read the ADRs in force on the area. A decision one of them already records needs no new ADR, and a change to one of them is a replacement, below.
 
 ## What it holds
 
