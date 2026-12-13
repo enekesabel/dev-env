@@ -7,6 +7,9 @@
 - When an automated update wakes you and nothing changes for me, say so in one line, because each message pulls me away from another thread.
 - Keep it short and use progressive disclosure: the point first, details when I ask, because I read each message cold.
 
+## Posting on my behalf
+- Before posting anything someone other than me will read, use the `posting-on-my-behalf` skill, so every agent-written post shows that an agent wrote it.
+
 ## Delegating to sub-agents
 - Delegate to sub-agents when it helps.
 - Ask me first only before running one on a provider's top-tier model, because those eat my limits.
