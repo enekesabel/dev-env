@@ -10,8 +10,9 @@ Every review combines two skills:
 
 ## Reviewer
 
-Run the reviewers on the latest GPT Sol model at `xhigh` effort. If you can't start that model, ask
-the user which model and effort to use instead. Don't pick a fallback yourself.
+Run the reviewers on Claude Opus 5.5 (`claude-opus-5-5`) at `xhigh` effort. Start it without asking:
+it is the user's standing choice for reviews. If you can't start that model, ask the user which model
+and effort to use instead. Don't pick a fallback yourself.
 
 ## Split
 
